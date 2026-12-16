@@ -1,0 +1,11 @@
+---
+import FormPage from '../layouts/FormPage.astro';
+import SignupForm from '../components/SignupForm.astro';
+---
+<FormPage lang="is" title="Púkaklúbburinn | Póstlisti Innipúkans" description="Skráðu þig í Púkaklúbbinn og fáðu aðgang að forsölu, fréttir af dagskránni á undan öllum og möguleika á að vinna varning." heading="Púkaklúbburinn" photo="crowd-jump" focus="50% 35%">
+  <div class="aside">
+    <p class="intro">Skráðu þig í Púkaklúbbinn og fáðu aðgang að forsölu, fréttir af dagskránni á undan öllum og möguleika á að vinna varning og annað góðgæti.</p>
+    <p>Við deilum aldrei upplýsingunum þínum og þú getur afskráð þig hvenær sem er.</p>
+  </div>
+  <div class="card"><SignupForm lang="is" withName id="pl" tone="dark" /></div>
+</FormPage>

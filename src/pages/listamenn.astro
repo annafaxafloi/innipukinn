@@ -1,0 +1,137 @@
+---
+import FormPage from '../layouts/FormPage.astro';
+---
+<FormPage lang="is" noindex title="Listamenn | Innipúkinn 2027" description="Staðfesting á þátttöku fyrir listamenn á Innipúkanum 2027." heading="Listamenn" photo="stage-wide" focus="50% 55%">
+  <div class="aside">
+    <p class="intro" data-hello>Gaman að fá ykkur á Innipúkann 2027! Fylltu út formið til að staðfesta þátttöku.</p>
+    <p>Við notum myndirnar og textann í kynningu á vefnum og samfélagsmiðlum, svo endilega sendið myndir sem virka líka í story stærð.</p>
+    <p>Stórar skrár eru í lagi, myndirnar fara til okkar í fullri upplausn. Ef eitthvað klikkar má líka setja inn hlekk á Dropbox, Google Drive eða WeTransfer, eða senda á <a href="mailto:puki@innipukinnfestival.is">puki@innipukinnfestival.is</a>.</p>
+  </div>
+
+  <div class="card" data-nolink hidden>
+    <h2 class="lbl" style="font-size:22px;margin:0">Þessi síða er fyrir bókaða listamenn</h2>
+    <p style="margin:0;color:var(--muted)">Notaðu hlekkinn sem við sendum þér með bókuninni. Ef hann virkar ekki, sendu okkur línu á <a href="mailto:puki@innipukinnfestival.is">puki@innipukinnfestival.is</a>.</p>
+  </div>
+
+  <form class="card" id="artist" novalidate>
+    <div class="grid2">
+      <div class="fld"><label class="lbl" for="l-name">Þitt nafn <span class="req" aria-hidden="true">*</span></label><input id="l-name" name="contact" class="in" autocomplete="name" data-required></div>
+      <div class="fld"><label class="lbl" for="l-artist">Listamaður / hljómsveit <span class="req" aria-hidden="true">*</span></label><input id="l-artist" name="artist" class="in" data-required></div>
+      <div class="fld"><label class="lbl" for="l-email">Netfang tengiliðs <span class="req" aria-hidden="true">*</span></label><input id="l-email" name="email" type="email" class="in" inputmode="email" autocomplete="email" data-required></div>
+      <div class="fld"><label class="lbl" for="l-phone">Símanúmer tengiliðs <span class="req" aria-hidden="true">*</span></label><input id="l-phone" name="phone" type="tel" class="in" inputmode="tel" autocomplete="tel" data-required></div>
+      <div class="fld"><label class="lbl" for="l-spotify">Spotify <span class="req" aria-hidden="true">*</span></label><input id="l-spotify" name="spotify" class="in" inputmode="url" placeholder="https://" data-required></div>
+      <div class="fld"><label class="lbl" for="l-ig">Instagram</label><input id="l-ig" name="instagram" class="in" placeholder="@"></div>
+      <div class="fld"><label class="lbl" for="l-tt">TikTok</label><input id="l-tt" name="tiktok" class="in" placeholder="@"></div>
+      <div class="fld"><label class="lbl" for="l-members">Fjöldi á sviði <span class="req" aria-hidden="true">*</span></label><span class="hint">Með dönsurum, gestum o.s.frv.</span><input id="l-members" name="members" class="in" inputmode="numeric" placeholder="t.d. 4" data-required></div>
+    </div>
+    <div class="fld"><label class="lbl" for="l-bio">Stutt kynning</label><span class="hint">Ein til tvær setningar fyrir vefinn og samfélagsmiðla.</span><textarea id="l-bio" name="bio" class="in"></textarea></div>
+
+    <div class="fld" data-files="rider">
+      <span class="lbl" id="rider-l">Stageplot / rider</span>
+      <label class="drop"><input type="file" multiple accept=".pdf,image/*" aria-labelledby="rider-l"><strong>Velja skrá</strong> eða draga hingað. PDF eða mynd.</label>
+      <ul class="files"></ul>
+    </div>
+    <div class="fld" data-files="photos">
+      <span class="lbl" id="photos-l">Myndir <span class="req" aria-hidden="true">*</span></span>
+      <span class="hint">Helst bæði lóðrétt (story) og lárétt. Engin stærðarmörk.</span>
+      <label class="drop"><input type="file" multiple accept="image/*" aria-labelledby="photos-l"><strong>Velja myndir</strong> eða draga hingað.</label>
+      <ul class="files"></ul>
+    </div>
+    <div class="fld"><label class="lbl" for="l-link">Eða hlekkur á myndir</label><input id="l-link" name="photoLink" class="in" inputmode="url" placeholder="Dropbox, Google Drive, WeTransfer..."></div>
+
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div data-turnstile></div>
+    <button class="btn btn-lime submit" type="submit">Senda</button>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="card done" data-done hidden tabindex="-1">
+    <h2>Takk, þetta er komið</h2>
+    <p>Við höfum samband ef okkur vantar eitthvað meira. Sjáumst á Innipúkanum!</p>
+    <a class="btn btn-lime" href="/">Aftur á forsíðu</a>
+  </div>
+</FormPage>
+
+<script>
+  import { post, get, mountTurnstile, checkRequired, uploadFile, fmtSize } from '../lib/forms';
+  const k = new URLSearchParams(location.search).get('k') || '';
+  const form = document.getElementById('artist') as HTMLFormElement;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const noLink = document.querySelector<HTMLElement>('[data-nolink]')!;
+  const token = mountTurnstile(form.querySelector('[data-turnstile]')!);
+
+  // Only booked artists get a working link. Without one, the form stays hidden.
+  (async () => {
+    if (!k) { form.hidden = true; noLink.hidden = false; return; }
+    try {
+      const r = await get({ action: 'artist', k });
+      if (!r.ok) throw new Error();
+      const a = form.querySelector<HTMLInputElement>('#l-artist')!;
+      if (r.artist && !a.value) a.value = r.artist;
+      if (r.artist) document.querySelector('[data-hello]')!.textContent = `Gaman að fá ${r.artist} á Innipúkann 2027! Fylltu út formið til að staðfesta þátttöku.`;
+    } catch { form.hidden = true; noLink.hidden = false; }
+  })();
+
+  // File pickers with a list and a progress bar per file
+  const picked: Record<string, File[]> = { rider: [], photos: [] };
+  const lists: Record<string, HTMLUListElement> = {};
+  form.querySelectorAll<HTMLElement>('[data-files]').forEach((box) => {
+    const kind = box.dataset.files!;
+    const input = box.querySelector<HTMLInputElement>('input[type=file]')!;
+    const drop = box.querySelector<HTMLElement>('.drop')!;
+    const ul = (lists[kind] = box.querySelector('ul')!);
+    const render = () => {
+      ul.innerHTML = '';
+      picked[kind].forEach((f, i) => {
+        const li = document.createElement('li');
+        li.innerHTML = `<div class="meta"><span class="name"></span><span><span class="pct"></span> <button type="button" class="x" aria-label="Fjarlægja">✕</button></span></div><div class="bar"><span></span></div>`;
+        li.querySelector('.name')!.textContent = `${f.name} · ${fmtSize(f.size)}`;
+        li.querySelector('.x')!.addEventListener('click', () => { picked[kind].splice(i, 1); render(); });
+        ul.appendChild(li);
+      });
+    };
+    input.addEventListener('change', () => { picked[kind].push(...Array.from(input.files || [])); input.value = ''; render(); });
+    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.add('over')));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.textContent = ''; status.dataset.state = '';
+    const bad = checkRequired(form);
+    if (bad) { status.textContent = 'Fylltu út reitina sem eru merktir með *.'; status.dataset.state = 'err'; bad.focus(); return; }
+    const fd = new FormData(form);
+    if (!picked.photos.length && !String(fd.get('photoLink') || '').trim()) {
+      status.textContent = 'Settu inn myndir eða hlekk á myndir.'; status.dataset.state = 'err'; return;
+    }
+    btn.disabled = true;
+    form.querySelectorAll('.x').forEach((x) => ((x as HTMLButtonElement).disabled = true));
+    try {
+      for (const kind of ['rider', 'photos']) {
+        const items = lists[kind].querySelectorAll('li');
+        for (let i = 0; i < picked[kind].length; i++) {
+          const li = items[i];
+          const bar = li.querySelector<HTMLElement>('.bar > span')!;
+          const pct = li.querySelector<HTMLElement>('.pct')!;
+          status.textContent = `Sendi ${picked[kind][i].name}...`;
+          await uploadFile(picked[kind][i], k, kind, (p) => { bar.style.width = `${Math.round(p * 100)}%`; pct.textContent = `${Math.round(p * 100)}%`; });
+          pct.textContent = '✓';
+        }
+      }
+      status.textContent = 'Klára...';
+      const data: Record<string, unknown> = { k, turnstile: (await token)() };
+      fd.forEach((v, key) => { if (typeof v === 'string') data[key] = v.trim(); });
+      data.riderCount = picked.rider.length; data.photoCount = picked.photos.length;
+      await post('artist', data);
+      form.hidden = true;
+      const done = document.querySelector<HTMLElement>('[data-done]')!;
+      done.hidden = false; done.focus();
+    } catch {
+      status.textContent = 'Eitthvað fór úrskeiðis og formið var ekki sent. Reyndu aftur, settu inn hlekk á myndirnar í staðinn eða sendu á puki@innipukinnfestival.is.';
+      status.dataset.state = 'err';
+      form.querySelectorAll('.x').forEach((x) => ((x as HTMLButtonElement).disabled = false));
+    }
+    btn.disabled = false;
+  });
+</script>

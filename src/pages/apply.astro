@@ -1,0 +1,118 @@
+---
+import FormPage from '../layouts/FormPage.astro';
+
+const roles = ['Production assistant (set-up, front desk, runner, backstage etc.)', 'Technical work (lights, sound etc.)', 'Creative roles (social media content, photography etc.)', 'Other (tell us below)'];
+const roleKeys = ['production', 'tech', 'creative', 'other'];
+const days = ['Friday 30 July', 'Saturday 31 July', 'Sunday 1 August'];
+const dayKeys = ['fri', 'sat', 'sun'];
+---
+<FormPage lang="en" title="Join Innipúkinn 2027 | Play or volunteer" description="Apply to play at Innipúkinn or volunteer at the festival, 30 July to 1 August 2027 at Austurbæjarbíó, Reykjavík." heading="Join Innipúkinn" photo="friends" focus="50% 45%">
+  <div class="aside">
+    <p class="intro">Want to play, or help make the festival happen? Fill in the form below.</p>
+    <p>Innipúkinn takes place 30 July to 1 August 2027 at Austurbæjarbíó in Reykjavík.</p>
+    <p>Applications stay open all year. Anything that comes in after the 2027 lineup is set, we keep for future events.</p>
+  </div>
+
+  <form class="card" id="apply" novalidate>
+    <fieldset>
+      <legend class="lbl">How would you like to take part? <span class="req" aria-hidden="true">*</span></legend>
+      <div class="seg">
+        <label><input type="radio" name="role" value="artist" checked><span>I'm an artist,<br>I'd like to play</span></label>
+        <label><input type="radio" name="role" value="volunteer"><span>I'd like to<br>volunteer</span></label>
+      </div>
+    </fieldset>
+
+    <div class="grid2">
+      <div class="fld"><label class="lbl" for="a-name">Full name <span class="req" aria-hidden="true">*</span></label><input id="a-name" name="name" class="in" autocomplete="name" data-required></div>
+      <div class="fld"><label class="lbl" for="a-email">Email <span class="req" aria-hidden="true">*</span></label><input id="a-email" name="email" type="email" class="in" inputmode="email" autocomplete="email" data-required></div>
+      <div class="fld"><label class="lbl" for="a-phone">Phone <span class="req" aria-hidden="true">*</span></label><span class="hint">In case we need to reach you quickly.</span><input id="a-phone" name="phone" type="tel" class="in" inputmode="tel" autocomplete="tel" data-required></div>
+    </div>
+
+    <div data-for="artist" style="display:flex;flex-direction:column;gap:20px">
+      <div class="grid2">
+        <div class="fld"><label class="lbl" for="a-artist">Name of artist / band <span class="req" aria-hidden="true">*</span></label><input id="a-artist" name="artist" class="in" data-required></div>
+        <div class="fld"><label class="lbl" for="a-spotify">Spotify <span class="req" aria-hidden="true">*</span></label><span class="hint">No Spotify? A SoundCloud or Bandcamp link works too.</span><input id="a-spotify" name="spotify" class="in" inputmode="url" placeholder="https://" data-required></div>
+        <div class="fld"><label class="lbl" for="a-social">Instagram or TikTok <span class="req" aria-hidden="true">*</span></label><span class="hint">Whichever you use more.</span><input id="a-social" name="social" class="in" placeholder="@" data-required></div>
+      </div>
+      <div class="fld"><label class="lbl" for="a-plans">What have you been up to lately, and what have you got planned? <span class="req" aria-hidden="true">*</span></label><span class="hint">We aim to book artists with new releases, tours or other recent or upcoming activity.</span><textarea id="a-plans" name="plans" class="in" data-required></textarea></div>
+    </div>
+
+    <div data-for="volunteer" hidden style="display:flex;flex-direction:column;gap:20px">
+      <fieldset>
+        <legend class="lbl">Which roles interest you?</legend>
+        <span class="hint" style="display:block;margin:6px 0 4px">You don't need experience to pick a role.</span>
+        {roles.map((r, i) => <label class="chk"><input type="checkbox" name={`role_${roleKeys[i]}`}> {r}</label>)}
+      </fieldset>
+      <div class="fld"><label class="lbl" for="a-exp">Any experience in those roles?</label><span class="hint">Not necessary, but tell us if you have some.</span><textarea id="a-exp" name="experience" class="in"></textarea></div>
+      <fieldset data-days>
+        <legend class="lbl">When are you available? <span class="req" aria-hidden="true">*</span></legend>
+        {days.map((d, i) => <label class="chk"><input type="checkbox" name={`day_${dayKeys[i]}`}> {d}</label>)}
+      </fieldset>
+      <div class="fld"><label class="lbl" for="a-avail">Anything we should know about your availability?</label><span class="hint">For example only evenings, or only part of a day.</span><input id="a-avail" name="availability" class="in"></div>
+      <div class="fld">
+        <span class="lbl" id="cv-l">CV or portfolio</span>
+        <label class="drop"><input type="file" name="cv" accept=".pdf,.doc,.docx,image/*" aria-labelledby="cv-l"><strong>Choose a file</strong> or drop it here. PDF, Word or image, up to 10 MB.</label>
+        <span class="hint" data-cv-name></span>
+      </div>
+    </div>
+
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div data-turnstile></div>
+    <button class="btn btn-lime submit" type="submit">Send application</button>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="card done" data-done hidden tabindex="-1">
+    <h2>Thanks, we got it</h2>
+    <p>We read every application and will get back to you by email.</p>
+    <a class="btn btn-lime" href="/en/">Back to the front page</a>
+  </div>
+</FormPage>
+
+<script>
+  import { post, mountTurnstile, checkRequired, fileToBase64 } from '../lib/forms';
+  const form = document.getElementById('apply') as HTMLFormElement;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+  const sections = form.querySelectorAll<HTMLElement>('[data-for]');
+  const cvInput = form.querySelector<HTMLInputElement>('input[name=cv]')!;
+  const cvName = form.querySelector<HTMLElement>('[data-cv-name]')!;
+  const token = mountTurnstile(form.querySelector('[data-turnstile]')!);
+
+  const role = () => (form.querySelector<HTMLInputElement>('input[name=role]:checked')?.value || 'artist');
+  const sync = () => sections.forEach((s) => (s.hidden = s.dataset.for !== role()));
+  form.querySelectorAll('input[name=role]').forEach((r) => r.addEventListener('change', sync));
+  sync();
+  cvInput.addEventListener('change', () => {
+    const f = cvInput.files?.[0];
+    cvName.textContent = f ? (f.size > 10e6 ? `${f.name} is over 10 MB. Please send a link in the experience box instead.` : f.name) : '';
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.textContent = ''; status.dataset.state = '';
+    const bad = checkRequired(form);
+    if (bad) { status.textContent = 'Please fill in the fields marked with *.'; status.dataset.state = 'err'; bad.focus(); return; }
+    const fd = new FormData(form);
+    if (role() === 'volunteer' && !['fri', 'sat', 'sun'].some((d) => fd.get(`day_${d}`))) {
+      status.textContent = 'Please tick at least one day.'; status.dataset.state = 'err'; form.querySelector<HTMLInputElement>('[data-days] input')!.focus(); return;
+    }
+    const cv = cvInput.files?.[0];
+    if (role() === 'volunteer' && cv && cv.size > 10e6) { status.textContent = 'The CV file is over 10 MB.'; status.dataset.state = 'err'; return; }
+    btn.disabled = true; status.textContent = 'Sending...';
+    try {
+      const data: Record<string, unknown> = {};
+      fd.forEach((v, k) => { if (typeof v === 'string') data[k] = v.trim(); });
+      if (role() === 'volunteer' && cv) { data.cv = { name: cv.name, type: cv.type, data: await fileToBase64(cv) }; }
+      data.turnstile = (await token)();
+      await post(role() === 'artist' ? 'apply' : 'volunteer', data);
+      form.hidden = true;
+      const done = document.querySelector<HTMLElement>('[data-done]')!;
+      done.hidden = false; done.focus();
+    } catch (err) {
+      status.textContent = 'Something went wrong and the form was not sent. Please try again, or email puki@innipukinnfestival.is.';
+      status.dataset.state = 'err';
+    }
+    btn.disabled = false;
+  });
+</script>

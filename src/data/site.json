@@ -1,0 +1,16 @@
+{
+  "name": "Innipúkinn",
+  "year": "2027",
+  "startISO": "2027-07-30T17:00:00Z",
+  "endISO": "2027-08-01T23:59:00Z",
+  "dates": { "is": "30. júlí - 1. ágúst 2027", "en": "30 July - 1 August 2027" },
+  "venue": { "name": "Austurbæjarbíó", "street": "Snorrabraut 37", "postcode": "105", "city": "Reykjavík" },
+  "tickets": "https://tickets.moment.is/event/innipukinn-2027-ayl7zl",
+  "earlyBird": "7.990",
+  "email": "puki@innipukinnfestival.is",
+  "social": {
+    "instagram": "https://www.instagram.com/innipukinn.fest",
+    "tiktok": "https://www.tiktok.com/@innipukinn.fest",
+    "facebook": "https://www.facebook.com/Innipukinnfestival"
+  }
+}

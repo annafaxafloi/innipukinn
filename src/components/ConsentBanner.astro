@@ -1,0 +1,52 @@
+---
+/** Cookie banner. Shown until the visitor accepts or declines; any element with data-cookie-settings opens it again. */
+---
+<div id="cc" class="cc" role="dialog" aria-live="polite" aria-labelledby="cc-t" hidden>
+  <p id="cc-t" class="cc-t"></p>
+  <p class="cc-p"></p>
+  <div class="cc-b">
+    <button type="button" class="cc-yes"></button>
+    <button type="button" class="cc-no"></button>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById('cc');
+    if (!box) return;
+    var en = (document.documentElement.lang || 'is').indexOf('en') === 0;
+    box.querySelector('.cc-t').textContent = en ? 'Cookies' : 'Vafrakökur';
+    box.querySelector('.cc-p').textContent = en
+      ? 'We use cookies to see how the site is used and to improve our ads. You choose.'
+      : 'Við notum vafrakökur til að sjá hvernig vefurinn er notaður og bæta auglýsingarnar okkar. Þú ræður.';
+    box.querySelector('.cc-yes').textContent = en ? 'Accept' : 'Samþykkja';
+    box.querySelector('.cc-no').textContent = en ? 'Decline' : 'Hafna';
+    var get = function () { try { return localStorage.getItem('cookie-consent'); } catch (e) { return null; } };
+    var set = function (v) {
+      try { localStorage.setItem('cookie-consent', v); } catch (e) {}
+      var g = v === 'granted' ? 'granted' : 'denied';
+      if (window.gtag) window.gtag('consent', 'update', { ad_storage: g, ad_user_data: g, ad_personalization: g, analytics_storage: g });
+      box.hidden = true;
+    };
+    box.querySelector('.cc-yes').addEventListener('click', function () { set('granted'); });
+    box.querySelector('.cc-no').addEventListener('click', function () { set('denied'); });
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('[data-cookie-settings]');
+      if (t) { e.preventDefault(); box.hidden = false; }
+    });
+    if (!get()) box.hidden = false;
+  })();
+</script>
+
+<style is:global>
+  .cc { position: fixed; z-index: 1000; left: 16px; bottom: 16px; max-width: 380px; padding: 18px 20px; border-radius: 10px; background: #16181D; color: #F2EEE8; box-shadow: 0 12px 40px rgba(0,0,0,.35); font: 400 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .cc[hidden] { display: none; }
+  .cc-t { margin: 0 0 4px; font-weight: 600; font-size: 15px; }
+  .cc-p { margin: 0 0 14px; color: #C9C4BC; }
+  .cc-b { display: flex; gap: 8px; }
+  .cc-b button { flex: 1; min-height: 40px; border-radius: 999px; font: 600 14px/1 system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; border: 1.5px solid #F2EEE8; }
+  .cc-yes { background: #F2EEE8; color: #16181D; }
+  .cc-no { background: transparent; color: #F2EEE8; }
+  .cc-b button:focus-visible { outline: 2px solid #F2EEE8; outline-offset: 2px; }
+  @media (max-width: 520px) { .cc { left: 10px; right: 10px; bottom: 10px; max-width: none; } }
+</style>

@@ -1,0 +1,283 @@
+---
+import { Image } from 'astro:assets';
+import site from '../data/site.json';
+import Footer from './Footer.astro';
+import SignupForm from './SignupForm.astro';
+import logoWhite from '../assets/logo/logo-white.png';
+import logoLime from '../assets/logo/logo-lime.png';
+
+interface Props { lang: 'is' | 'en' }
+const { lang } = Astro.props;
+const is = lang === 'is';
+
+const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/photos/*.jpg', { eager: true });
+const ph = (n: string) => photos[`/src/assets/photos/${n}.jpg`].default;
+
+const t = is ? {
+  home: '/', other: '/en/', otherLabel: 'EN', otherName: 'English',
+  navTickets: 'Miðar', navFaq: 'Spurt og svarað', navClub: 'Púkaklúbburinn', buy: 'Kaupa miða',
+  lead: 'Tónlistarhátíð um verslunarmannahelgina í Austurbæjarbíói.',
+  news: 'Fá fréttir fyrst', countLabel: 'Tími þar til hátíðin hefst', units: ['dagar', 'klst', 'mín', 'sek'],
+  marquee: ['Innipúkinn 2027', '30.07 - 01.08', 'Austurbæjarbíó'],
+  tickets: 'Miðar',
+  t1tag: 'Early bird', t1: 'Helgarpassi', t1d: 'Öll þrjú kvöld, föstudagur til sunnudags. Takmarkað magn á þessu verði.', t1btn: 'Kaupa helgarpassa',
+  t2tag: 'Coming soon', t2: 'Kvöldpassar', t2d: 'Fara í sölu síðar. Púkaklúbburinn fær að vita fyrst.', t2price: 'Væntanlegt', t2btn: 'Láta mig vita',
+  galleryLabel: 'Myndir frá Innipúkanum 2026',
+  club: 'Púkaklúbburinn', clubText: 'Tilkynningar, afslættir, leyndarmál.',
+  faq: 'Spurt og svarað',
+  barPrice: `Early bird ${site.earlyBird} kr.`, barSub: 'Helgarpassi, 30.07 - 01.08',
+} : {
+  home: '/en/', other: '/', otherLabel: 'IS', otherName: 'Íslenska',
+  navTickets: 'Tickets', navFaq: 'FAQ', navClub: 'Mailing list', buy: 'Buy tickets',
+  lead: 'A music festival over the Verslunarmannahelgi long weekend at Austurbæjarbíó in Reykjavík.',
+  news: 'Hear it first', countLabel: 'Time until the festival starts', units: ['days', 'hrs', 'min', 'sec'],
+  marquee: ['Innipúkinn 2027', '30.07 - 01.08', 'Austurbæjarbíó'],
+  tickets: 'Tickets',
+  t1tag: 'Early bird', t1: 'Festival pass', t1d: 'All three nights, Friday to Sunday. Limited number at this price.', t1btn: 'Buy a festival pass',
+  t2tag: 'Coming soon', t2: 'Evening passes', t2d: 'On sale later. Mailing list members hear first.', t2price: 'TBA', t2btn: 'Let me know',
+  galleryLabel: 'Photos from Innipúkinn 2026',
+  club: 'Púkaklúbburinn', clubText: 'Announcements, discounts, secrets.',
+  faq: 'FAQ',
+  barPrice: `Early bird ${site.earlyBird} ISK`, barSub: 'Festival pass, 30.07 - 01.08',
+};
+
+const faq = is ? [
+  ['Hvar og hvenær?', `Í Austurbæjarbíói, Snorrabraut 37 í Reykjavík, um verslunarmannahelgina, 30. júlí til 1. ágúst 2027.`],
+  ['Hvað er Innipúkinn?', 'Tónlistarhátíð fyrir þau sem verða eftir í bænum um verslunarmannahelgina. Þrír dagar af tónlist, inni.'],
+  ['Hvenær kemur dagskráin?', 'Fyrstu nöfnin verða tilkynnt á næstunni. Skráðu þig í Púkaklúbbinn til að heyra fyrst.'],
+  ['Hvert er aldurstakmarkið?', '20 ára aldurstakmark.'],
+  ['Get ég keypt miða við hurð?', 'Ekki er hægt að tryggja að miðar verði seldir við hurð, svo best er að kaupa miða fyrirfram.'],
+  ['Er aðgengi fyrir hjólastóla?', 'Já, það er hjólastólaaðgengi.'],
+  ['Get ég orðið sjálfboðaliði?', 'Já! Fylltu út <a href="/apply/">umsóknina</a> og veldu sjálfboðaliði.'],
+] : [
+  ['Where and when?', 'At Austurbæjarbíó, Snorrabraut 37 in Reykjavík, over the Verslunarmannahelgi long weekend, 30 July to 1 August 2027.'],
+  ['What is Innipúkinn?', 'A music festival for everyone who stays in town over the long weekend. Three days of music, indoors.'],
+  ['When is the lineup announced?', 'The first names are coming soon. Join the mailing list to hear first.'],
+  ['What is the age limit?', '20 years.'],
+  ['Can I buy tickets at the door?', 'We can’t promise tickets will be sold at the door, so it’s best to buy in advance.'],
+  ['Is there wheelchair access?', 'Yes, there is wheelchair access.'],
+  ['Can I volunteer?', 'Yes! Fill in the <a href="/apply/">application</a> and choose volunteer.'],
+];
+
+// Photo wall: [name, size class, alt IS, alt EN, focus]
+const wall: [string, string, string, string, string?][] = [
+  ['crowd-hands', 'wide', 'Fagnandi gestir með hendur á lofti', 'Cheering crowd with hands in the air'],
+  ['singer-blue', '', 'Söngkona í bláu ljósi á sviðinu', 'Singer in blue light on stage', '60% 30%'],
+  ['confetti', 'tall', 'Glimmerborðar yfir fullum sal', 'Streamers over a full room'],
+  ['barrier-pink', '', 'Gestir við sviðið í bleiku ljósi', 'Fans at the barrier in pink light'],
+  ['drummer-bw', 'tall', 'Trommuleikari, svarthvít mynd', 'Drummer, black and white'],
+  ['crowdsurf', 'wide', 'Crowdsurf í fullum sal', 'Crowd surfing in a packed room'],
+  ['keytar', '', 'Hljómborðsleikari með sólgleraugu', 'Keytar player in sunglasses', '50% 25%'],
+  ['sofa-bw', 'wide', 'Hlegið baksviðs, svarthvít mynd', 'Laughing backstage, black and white'],
+  ['singer-red', '', 'Söngkona í rauðu ljósi', 'Singer in red light'],
+  ['guitar-green', 'tall', 'Gítarleikari í grænu ljósi', 'Guitarist in green light'],
+  ['stage-wide', 'wide', 'Stóri salurinn fullur fyrir framan sviðið', 'The main hall packed in front of the stage'],
+  ['blur', '', 'Söngkona á hreyfingu', 'Singer in motion'],
+  ['crowd-jump', 'wide', 'Gestir að dansa', 'People dancing'],
+  ['wmd', '', 'Söngvari á öxlum gesta', 'Singer on the crowd’s shoulders'],
+  ['guitar-gold', '', 'Gítarleikari í gylltri birtu', 'Guitarist in golden light', '50% 30%'],
+];
+---
+<main id="main">
+  <section class="hero">
+    <Image src={ph('hero')} alt={is ? 'Tveir vinir faðmast fyrir framan sviðið á Innipúkanum 2026' : 'Two friends hugging in front of the stage at Innipúkinn 2026'} widths={[640, 960, 1400, 2000, 2600]} sizes="100vw" loading="eager" fetchpriority="high" class="ph hero-img" />
+    <div class="hero-shade" aria-hidden="true"></div>
+    <header class="hero-head">
+      <a href={t.home} aria-label={is ? 'Innipúkinn, forsíða' : 'Innipúkinn, home'}><Image src={logoWhite} alt="Innipúkinn" width={340} class="logo-sm" /></a>
+      <nav class="nav" aria-label={is ? 'Aðalvalmynd' : 'Main menu'}>
+        <a class="sec-link" href="#midar">{t.navTickets}</a>
+        <a class="sec-link" href="#spurt">{t.navFaq}</a>
+        <a class="sec-link" href="#pukaklubburinn">{t.navClub}</a>
+        <a href={t.other} hreflang={is ? 'en' : 'is'} lang={is ? 'en' : 'is'} aria-label={t.otherName} class="lang">{t.otherLabel}</a>
+        <a class="btn btn-lime nav-buy" href={site.tickets} target="_blank" rel="noopener">{t.buy}</a>
+      </nav>
+    </header>
+    <div class="hero-body">
+      <div class="hero-text">
+        <h1 class="visually-hidden">Innipúkinn {site.year}</h1>
+        <Image src={logoLime} alt="" width={1600} class="logo-big" />
+        <p class="date">{site.dates[lang]}</p>
+        <p class="lead">{t.lead}</p>
+        <div class="ctas">
+          <a class="btn btn-lime" href={site.tickets} target="_blank" rel="noopener">{t.buy}</a>
+          <a class="btn btn-ghost" href="#pukaklubburinn">{t.news}</a>
+        </div>
+      </div>
+      <div class="count" role="timer" aria-label={t.countLabel} data-countdown={site.startISO}>
+        {t.units.map((u, i) => (<div class="cbox"><div class="cnum" data-unit={i}>-</div><div class="clbl">{u}</div></div>))}
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee-wrap" aria-hidden="true">
+    <div class="marquee">
+      {[0, 1, 2, 3].map(() => t.marquee.flatMap((m) => [<span>{m}</span>, <span>✱</span>]))}
+    </div>
+  </div>
+
+  <section id="midar" class="wrap sec">
+    <h2 class="h2">{t.tickets}</h2>
+    <div class="tickets">
+      <article class="tcard tcard-lime">
+        <p class="ttag">{t.t1tag}</p>
+        <h3 class="tname">{t.t1}</h3>
+        <p class="tdesc">{t.t1d}</p>
+        <p class="tprice">{site.earlyBird} {is ? 'kr.' : 'ISK'}</p>
+        <a class="btn btn-dark" href={site.tickets} target="_blank" rel="noopener">{t.t1btn}</a>
+      </article>
+      <article class="tcard tcard-dark">
+        <p class="ttag">{t.t2tag}</p>
+        <h3 class="tname">{t.t2}</h3>
+        <p class="tdesc">{t.t2d}</p>
+        <p class="tprice muted">{t.t2price}</p>
+        <a class="btn btn-ghost lime-border" href="#pukaklubburinn">{t.t2btn}</a>
+      </article>
+    </div>
+  </section>
+
+  <section aria-label={t.galleryLabel} class="gallery">
+    {wall.map(([n, cls, ais, aen, pos]) => (
+      <figure class={cls}><Image src={ph(n)} alt={is ? ais : aen} widths={[400, 700, 1000, 1400]} sizes="(max-width: 760px) 50vw, 25vw" class="ph" style={pos ? `object-position:${pos}` : undefined} /></figure>
+    ))}
+  </section>
+
+  <section id="pukaklubburinn" class="club-wrap">
+    <div class="wrap club">
+      <div class="club-text">
+        <h2 class="club-h">{t.club}</h2>
+        <p>{t.clubText}</p>
+      </div>
+      <div class="club-form"><SignupForm lang={lang} id="home" tone="lime" /></div>
+    </div>
+  </section>
+
+  <section id="spurt" class="wrap sec">
+    <h2 class="h2 faq-h">{t.faq}</h2>
+    <div class="faq">
+      {faq.map(([q, a], i) => (
+        <details open={i === 0}><summary>{q}</summary><p set:html={a} /></details>
+      ))}
+    </div>
+  </section>
+</main>
+<Footer lang={lang} />
+<div class="mbar">
+  <span><strong>{t.barPrice}</strong><span>{t.barSub}</span></span>
+  <a class="btn btn-lime" href={site.tickets} target="_blank" rel="noopener">{t.buy}</a>
+</div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-countdown]');
+  if (el) {
+    const target = Date.parse(el.dataset.countdown!);
+    const nums = el.querySelectorAll<HTMLElement>('[data-unit]');
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const tick = () => {
+      let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      const d = Math.floor(s / 86400); s -= d * 86400;
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      [String(d), pad(h), pad(m), pad(s)].forEach((v, i) => { if (nums[i].textContent !== v) nums[i].textContent = v; });
+    };
+    tick(); setInterval(tick, 1000);
+  }
+</script>
+
+<style>
+  .hero { position: relative; min-height: 860px; min-height: min(100svh, 980px); display: flex; flex-direction: column; }
+  .hero :global(.hero-img) { position: absolute; inset: 0; object-position: 50% 40%; }
+  .hero-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,11,20,.6) 0%, rgba(14,11,20,0) 26%, rgba(14,11,20,.2) 50%, rgba(14,11,20,.95) 100%); }
+  .hero-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 48px; }
+  .hero-head :global(.logo-sm) { height: 34px; width: auto; }
+  .nav { display: flex; gap: 26px; align-items: center; font-weight: 600; font-size: 16px; }
+  .nav a:not(.btn) { color: var(--paper); text-decoration: none; padding: 12px 0; }
+  .nav a:not(.btn):hover { color: var(--lime); }
+  .nav-buy { padding: 0 20px; font-size: 16px; }
+  .hero-body { position: relative; margin-top: auto; padding: 0 48px 56px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; }
+  .hero-text { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+  .hero-text :global(.logo-big) { width: min(760px, 100%); height: auto; }
+  .date { margin: 0; font-family: var(--display); font-size: 84px; line-height: .95; text-transform: uppercase; color: #fff; }
+  .lead { margin: 0; font-size: 21px; font-weight: 500; line-height: 1.4; max-width: 640px; }
+  .ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .ctas .btn { padding: 0 32px; font-size: 19px; min-height: 56px; }
+  .count { display: flex; gap: 10px; }
+  .cbox { width: 104px; padding: 16px 0 12px; border-radius: 16px; background: rgba(14,11,20,.6); border: 1px solid rgba(244,241,234,.25); text-align: center; backdrop-filter: blur(6px); }
+  .cnum { font-family: var(--display); font-size: 48px; line-height: 1; color: var(--lime); font-variant-numeric: tabular-nums; }
+  .clbl { margin-top: 6px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+  .marquee-wrap { background: var(--lime); color: var(--ink); padding: 14px 0; overflow: hidden; }
+  .marquee { display: flex; gap: 40px; width: max-content; white-space: nowrap; animation: mq 38s linear infinite; font-family: var(--display); font-size: 30px; text-transform: uppercase; }
+  @keyframes mq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 40px; }
+  .tcard { border-radius: 24px; padding: 32px; display: flex; flex-direction: column; gap: 12px; min-height: 320px; }
+  .tcard-lime { background: var(--lime); color: var(--ink); }
+  .tcard-dark { background: var(--ink-2); border: 1px solid var(--line); }
+  .ttag { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .tcard-dark .ttag, .tcard-dark .tdesc { color: var(--muted); }
+  .tname { margin: 0; font-family: var(--display); font-weight: 400; font-size: 54px; line-height: .95; text-transform: uppercase; }
+  .tcard-dark .tname { color: #fff; }
+  .tdesc { margin: 0; font-size: 17px; line-height: 1.5; }
+  .tprice { margin: auto 0 0; font-family: var(--display); font-size: 48px; line-height: 1; }
+  .tprice.muted { color: #6F6680; }
+  .tcard .btn { align-self: flex-start; padding: 0 26px; }
+  .lime-border { border-color: var(--lime); }
+
+  .gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; grid-auto-flow: dense; gap: 8px; padding: 0 8px 8px; }
+  .gallery figure { margin: 0; overflow: hidden; }
+  .gallery .tall { grid-row: span 2; }
+  .gallery .wide { grid-column: span 2; }
+
+  .club-wrap { background: var(--lime); color: var(--ink); }
+  .club { display: flex; flex-wrap: wrap; gap: 48px 80px; align-items: center; padding-top: 96px; padding-bottom: 96px; }
+  .club-text { flex: 1 1 480px; min-width: 0; }
+  .club-text p { margin: 0; font-size: 20px; line-height: 1.5; max-width: 520px; }
+  .club-h { margin: 0 0 16px; font-family: var(--display); font-weight: 400; font-size: clamp(56px, 6.4vw, 92px); line-height: .9; text-transform: uppercase; }
+  .club-form { flex: 1 1 420px; min-width: 0; }
+
+  .faq-h { margin-bottom: 32px; }
+  .faq { max-width: 880px; }
+  .faq details { border-top: 1px solid var(--line); }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; font-size: 21px; font-weight: 600; color: #fff; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; font-size: 30px; font-weight: 400; color: var(--lime); line-height: 1; }
+  .faq details[open] summary::after { content: '−'; }
+  .faq p { margin: 0 0 24px; font-size: 17px; line-height: 1.6; color: var(--muted); max-width: 680px; }
+
+  .mbar { display: none; }
+
+  @media (max-width: 760px) {
+    .sec-link { display: none; }
+    .hero { min-height: 640px; min-height: calc(100svh - 72px); }
+    .hero :global(.hero-img) { object-position: 45% 40%; }
+    .hero-head { padding: 16px 20px; }
+    .hero-head :global(.logo-sm) { height: 26px; }
+    .nav { gap: 16px; }
+    .nav-buy { display: none; }
+    .hero-body { padding: 0 20px 28px; gap: 24px; }
+    .date { font-size: 46px; }
+    .lead { font-size: 18px; }
+    .ctas { width: 100%; }
+    .ctas .btn { flex: 1 1 140px; padding: 0 18px; font-size: 17px; }
+    .count { width: 100%; gap: 8px; }
+    .cbox { flex: 1 1 0; width: auto; padding: 12px 0 10px; border-radius: 12px; }
+    .cnum { font-size: 34px; }
+    .clbl { font-size: 11px; }
+    .marquee { font-size: 22px; gap: 28px; }
+    .tickets { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+    .tcard { padding: 24px; min-height: 0; gap: 10px; }
+    .tname { font-size: 42px; }
+    .tprice { margin-top: 14px; margin-bottom: 14px; font-size: 40px; }
+    .tcard .btn { align-self: stretch; }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 190px; gap: 6px; padding: 0 6px 6px; }
+    .club { padding-top: 56px; padding-bottom: 56px; gap: 24px; }
+    .club-h { font-size: 52px; }
+    .faq summary { font-size: 18px; padding: 18px 0; }
+    .faq p { font-size: 16px; }
+    .mbar { display: flex; position: sticky; bottom: 0; z-index: 5; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(14,11,20,.94); border-top: 1px solid var(--line); backdrop-filter: blur(8px); }
+    .mbar > span { display: flex; flex-direction: column; font-size: 13px; line-height: 1.3; color: var(--muted); }
+    .mbar strong { color: #fff; font-size: 15px; }
+    .mbar .btn { padding: 0 22px; font-size: 16px; }
+  }
+</style>

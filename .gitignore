@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+*.log
+*-config.php
+_config.php
+.env*
+.DS_Store

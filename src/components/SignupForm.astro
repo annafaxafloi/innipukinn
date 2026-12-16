@@ -1,0 +1,71 @@
+---
+/** Púkaklúbburinn sign-up. Posts to /api/subscribe.php, which adds the person to MailerLite. */
+interface Props { lang?: 'is' | 'en'; withName?: boolean; id?: string; tone?: 'lime' | 'dark' }
+const { lang = 'is', withName = false, id = 'signup', tone = 'lime' } = Astro.props;
+const t = lang === 'is'
+  ? { name: 'Nafnið þitt', email: 'Netfang', btn: 'Skrá mig', note: 'Enginn ruslpóstur. Þú getur afskráð þig hvenær sem er.', ok: 'Takk, skráningin tókst! Velkomin í klúbbinn.', err: 'Eitthvað fór úrskeiðis. Reyndu aftur eða sendu okkur línu á puki@innipukinnfestival.is.', bad: 'Athugaðu netfangið.', sending: 'Augnablik...' }
+  : { name: 'Your name', email: 'Email', btn: 'Sign me up', note: 'No spam. Unsubscribe any time.', ok: 'Thanks, you are on the list!', err: 'Something went wrong. Try again or email puki@innipukinnfestival.is.', bad: 'Check your email address.', sending: 'One moment...' };
+---
+<form class={`signup signup-${tone}`} data-signup data-msg={JSON.stringify(t)} novalidate>
+  {withName && (
+    <div class="f">
+      <label for={`${id}-name`}>{t.name}</label>
+      <input id={`${id}-name`} name="name" type="text" autocomplete="given-name" class="in">
+    </div>
+  )}
+  <div class="f">
+    <label for={`${id}-email`}>{t.email}</label>
+    <div class="row">
+      <input id={`${id}-email`} name="email" type="email" inputmode="email" autocomplete="email" required class="in" placeholder={lang === 'is' ? 'þú@netfang.is' : 'you@email.com'}>
+      <button class="btn join" type="submit">{t.btn}</button>
+    </div>
+  </div>
+  <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <input type="hidden" name="lang" value={lang}>
+  <p class="note" data-status role="status" aria-live="polite">{t.note}</p>
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form[data-signup]').forEach((form) => {
+    const msg = JSON.parse(form.dataset.msg || '{}');
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const email = String(fd.get('email') || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = msg.bad; status.dataset.state = 'err'; return; }
+      btn.disabled = true; status.textContent = msg.sending; status.dataset.state = '';
+      try {
+        const r = await fetch('/api/subscribe.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(fd)) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.ok) throw new Error(j.error || 'failed');
+        form.reset(); status.textContent = msg.ok; status.dataset.state = 'ok';
+      } catch { status.textContent = msg.err; status.dataset.state = 'err'; }
+      btn.disabled = false;
+    });
+  });
+</script>
+<style>
+  .signup { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .f { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  label { font-weight: 700; font-size: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .in { font: inherit; font-size: 17px; padding: 0 20px; min-height: 54px; border-radius: 999px; min-width: 0; flex: 1 1 240px; }
+  .join { min-height: 54px; padding: 0 32px; font-size: 18px; }
+  .note { margin: 0; font-size: 14px; }
+  .hp { position: absolute; left: -9999px; }
+  .signup-lime label, .signup-lime .note { color: var(--ink); }
+  .signup-lime .in { border: 2px solid var(--ink); background: #F4F7E4; color: var(--ink); }
+  .signup-lime .in:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .signup-lime .join { background: var(--ink); color: var(--lime); }
+  .signup-lime .join:hover { background: #2a2236; }
+  .signup-dark label { color: #fff; }
+  .signup-dark .note { color: var(--faint); }
+  .signup-dark .in { border: 1.5px solid #3D3450; background: var(--ink); color: #fff; border-radius: 12px; }
+  .signup-dark .join { background: var(--lime); color: var(--ink); }
+  .note[data-state=ok] { font-weight: 700; }
+  .signup-dark .note[data-state=ok] { color: var(--lime); }
+  .note[data-state=err] { font-weight: 700; }
+  .signup-dark .note[data-state=err] { color: #FFB4B4; }
+  @media (max-width: 760px) { .join { flex: 1 1 100%; } }
+</style>

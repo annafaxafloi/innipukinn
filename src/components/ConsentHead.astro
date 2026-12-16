@@ -1,0 +1,29 @@
+---
+/**
+ * Google Tag Manager / Google tag with Consent Mode v2.
+ * Nothing is stored until the visitor accepts in the cookie banner (ConsentBanner.astro).
+ * Change the ID in the layout: <ConsentHead id="GTM-XXXX" /> or <ConsentHead id="G-XXXX" />.
+ */
+const { id } = Astro.props as { id: string };
+const gtm = id.startsWith('GTM-');
+---
+<script is:inline define:vars={{ id, gtm }}>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  var choice = null;
+  try { choice = localStorage.getItem('cookie-consent'); } catch (e) {}
+  gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+  if (choice === 'granted') gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  var s = document.createElement('script');
+  s.async = true;
+  if (gtm) {
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + id;
+  } else {
+    gtag('js', new Date());
+    gtag('config', id);
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+  }
+  document.head.appendChild(s);
+</script>

@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo/logo-lime.png';
+import site from '../data/site.json';
+const { lang = 'is' } = Astro.props;
+---
+<footer class="foot-wrap">
+  <div class="wrap foot">
+    <a href={lang === 'is' ? '/' : '/en/'} aria-label={lang === 'is' ? 'Innipúkinn, forsíða' : 'Innipúkinn, home'}><Image src={logo} alt="Innipúkinn" width={240} class="foot-logo" /></a>
+    <nav aria-label={lang === 'is' ? 'Samfélagsmiðlar og fleira' : 'Social media and more'} class="foot-nav">
+      <a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a>
+      <a href={site.social.tiktok} target="_blank" rel="noopener">TikTok</a>
+      <a href={site.social.facebook} target="_blank" rel="noopener">Facebook</a>
+      <a href="/apply/">{lang === 'is' ? 'Vertu með' : 'Join us'}</a>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href="#" data-cookie-settings>{lang === 'is' ? 'Vafrakökur' : 'Cookies'}</a>
+    </nav>
+  </div>
+</footer>
+<style>
+  .foot-wrap { border-top: 1px solid var(--line); }
+  .foot { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; justify-content: space-between; padding-top: 48px; padding-bottom: 48px; }
+  .foot :global(.foot-logo) { height: 40px; width: auto; }
+  .foot-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; font-weight: 600; }
+  .foot-nav a { color: var(--paper); text-decoration: none; padding: 10px 0; }
+  .foot-nav a:hover { color: var(--lime); }
+  @media (max-width: 760px) { .foot { flex-direction: column; align-items: flex-start; gap: 16px; padding-top: 36px; padding-bottom: 36px; } }
+</style>

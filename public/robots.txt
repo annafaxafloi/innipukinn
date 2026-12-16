@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /listamenn/
+
+Sitemap: https://innipukinnfestival.is/sitemap.xml

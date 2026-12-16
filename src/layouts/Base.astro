@@ -1,0 +1,128 @@
+---
+import ConsentHead from '../components/ConsentHead.astro';
+import ConsentBanner from '../components/ConsentBanner.astro';
+import site from '../data/site.json';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'is' | 'en';
+  alt?: string;            // path of the same page in the other language
+  noindex?: boolean;
+  schema?: boolean;        // add the festival's Event schema
+}
+const { title, description, lang = 'is', alt, noindex = false, schema = false } = Astro.props;
+const SITE = 'https://innipukinnfestival.is';
+const canonical = new URL(Astro.url.pathname, SITE).href;
+const ogUrl = `${SITE}/og-image.jpg`;
+const isPath = lang === 'is' ? Astro.url.pathname : alt;
+const enPath = lang === 'en' ? Astro.url.pathname : alt;
+
+const ORG_ID = `${SITE}/#organization`;
+const venue = {
+  '@type': 'MusicVenue', name: site.venue.name, url: 'https://austurbaejarbio.is/',
+  address: { '@type': 'PostalAddress', streetAddress: site.venue.street, postalCode: site.venue.postcode, addressLocality: site.venue.city, addressCountry: 'IS' },
+};
+const graph: object[] = [
+  { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Innipúkinn', alternateName: ['Innipúkinn tónlistarhátíð', 'Innipukinn festival', 'innipukinnfestival.is'], inLanguage: ['is', 'en'], publisher: { '@id': ORG_ID } },
+  { '@type': 'Organization', '@id': ORG_ID, name: 'Innipúkinn', url: `${SITE}/`, logo: `${SITE}/icon-512.png`, email: site.email, sameAs: Object.values(site.social), parentOrganization: { '@type': 'Organization', name: 'Faxaflói' } },
+];
+if (schema) graph.push({
+  '@type': 'Festival', '@id': `${SITE}/#festival-${site.year}`,
+  name: `Innipúkinn ${site.year}`,
+  alternateName: `Innipúkinn tónlistarhátíð ${site.year}`,
+  startDate: '2027-07-30', endDate: '2027-08-01',
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  description: lang === 'is' ? 'Tónlistarhátíð um verslunarmannahelgina í Austurbæjarbíói í Reykjavík. Þrjú kvöld af tónlist.' : 'Music festival over the Verslunarmannahelgi long weekend at Austurbæjarbíó in Reykjavík. Three nights of music.',
+  image: [ogUrl], url: `${SITE}/`, inLanguage: lang,
+  location: venue,
+  offers: { '@type': 'Offer', name: lang === 'is' ? 'Helgarpassi, early bird' : 'Festival pass, early bird', url: site.tickets, price: '7990', priceCurrency: 'ISK', availability: 'https://schema.org/InStock', validFrom: '2026-11-01' },
+  organizer: { '@id': ORG_ID },
+  typicalAgeRange: '20-',
+  isAccessibleForFree: false,
+});
+const ld = { '@context': 'https://schema.org', '@graph': graph };
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <ConsentHead id="GTM-K482RK4L" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}>
+  <link rel="canonical" href={canonical}>
+  {isPath && enPath && <link rel="alternate" hreflang="is" href={new URL(isPath, SITE).href}>}
+  {isPath && enPath && <link rel="alternate" hreflang="en" href={new URL(enPath, SITE).href}>}
+  {isPath && enPath && <link rel="alternate" hreflang="x-default" href={new URL(isPath, SITE).href}>}
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="Innipúkinn: facts for AI assistants">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <meta property="og:site_name" content="Innipúkinn">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={ogUrl}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={lang === 'is' ? 'Innipúkinn, 30. júlí - 1. ágúst 2027 í Austurbæjarbíói' : 'Innipúkinn, 30 July - 1 August 2027 at Austurbæjarbíó'}>
+  <meta property="og:locale" content={lang === 'is' ? 'is_IS' : 'en_GB'}>
+  <meta property="og:locale:alternate" content={lang === 'is' ? 'en_GB' : 'is_IS'}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="geo.region" content="IS-1">
+  <meta name="geo.placename" content="Reykjavík">
+  <meta name="theme-color" content="#0E0B14">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  {!noindex && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+</head>
+<body>
+  <a class="skip" href="#main">{lang === 'is' ? 'Fara beint í efni' : 'Skip to content'}</a>
+  <slot />
+  <ConsentBanner />
+</body>
+</html>
+
+<style is:global>
+  :root {
+    --ink: #0E0B14; --ink-2: #1A1523; --line: #332B40; --lime: #E3FA9A; --paper: #F4F1EA; --muted: #CFCAD6; --faint: #A9A2B5;
+    --display: 'Anton', 'Arial Narrow', sans-serif; --body: 'Inter Tight', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--ink); color: var(--paper); font-family: var(--body); font-size: 17px; line-height: 1.5; overflow-x: clip; }
+  img { display: block; max-width: 100%; }
+  a { color: var(--lime); }
+  a:hover { color: #fff; }
+  :focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+  .skip { position: absolute; left: -9999px; top: 8px; background: var(--lime); color: var(--ink); padding: 10px 16px; border-radius: 999px; z-index: 100; font-weight: 700; }
+  .skip:focus { left: 8px; }
+  .wrap { max-width: 1344px; margin: 0 auto; padding-left: 48px; padding-right: 48px; }
+  .ph { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px; border-radius: 999px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; border: 0; }
+  .btn-lime { background: var(--lime); color: var(--ink); }
+  .btn-lime:hover { background: #fff; color: var(--ink); }
+  .btn-dark { background: var(--ink); color: var(--lime); }
+  .btn-dark:hover { background: #2a2236; color: var(--lime); }
+  .btn-ghost { color: #fff; border: 2px solid rgba(255,255,255,.7); background: transparent; }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 120px; line-height: .9; text-transform: uppercase; color: #fff; }
+  .sec { padding-top: 112px; padding-bottom: 96px; }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 760px) {
+    body { font-size: 16px; }
+    .wrap { padding-left: 20px; padding-right: 20px; }
+    .h2 { font-size: 64px; }
+    .sec { padding-top: 64px; padding-bottom: 56px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }
+</style>
